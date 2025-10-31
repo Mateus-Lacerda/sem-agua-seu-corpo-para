@@ -23,7 +23,12 @@ func main() {
 	api := internal.NewApi(dbService, wcService)
 
 	router.Use(static.Serve("/", static.LocalFile("./web", true)))
-	router.POST("/api/water-calculation", api.WaterCalculation)
+	apiGroup := router.Group("/api")
+	{
+		apiGroup.POST("/water-calculation", api.WaterCalculation)
+		apiGroup.POST("/user", api.AddUser)
+		apiGroup.POST("/auth", api.AuthenticateUser)
+	}
 	docs.SwaggerInfo.BasePath = "/api"
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 	router.Run()

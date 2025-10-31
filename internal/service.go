@@ -24,6 +24,7 @@ func NewDBService(db *gorm.DB) *DBService {
 
 func (s *DBService) SaveResult(r Result) error {
 	return SaveResultInDatabase(
+		r.UserID,
 		r.Name,
 		r.Age,
 		float64(r.Weight),
@@ -32,6 +33,14 @@ func (s *DBService) SaveResult(r Result) error {
 		float64(r.WaterConsumption),
 		s.db,
 	)
+}
+
+func (s *DBService) AddUser(u User) (uint, error) {
+	return AddUserInDatabase(u.Username, u.Password, s.db)
+}
+
+func (s *DBService) AuthenticateUser(u User) (bool, error) {
+	return AuthenticateUser(u.Username, u.Password, s.db)
 }
 
 type WaterConsumptionService struct {
@@ -72,6 +81,7 @@ func (w *WaterConsumptionService) CalculateResult(r Request) Result {
 		Height:           r.Height,
 		IMC:              float32(imc),
 		WaterConsumption: float32(water),
+		UserID:           r.UserID,
 	}
 	return result
 }
@@ -129,7 +139,7 @@ func (w *WaterConsumptionService) PrintResult(r Result) error {
 }
 
 func getUEGLogo() (*image.Gray, error) {
-	imageFile, err := os.Open("web/static/UEG.png")
+	imageFile, err := os.Open("assets/UEG.png")
 	if err != nil {
 		slog.Error("Error opening logo", "error", err)
 		return nil, err

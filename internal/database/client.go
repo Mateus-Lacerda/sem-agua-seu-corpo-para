@@ -65,6 +65,7 @@ func GetDB() *gorm.DB {
 // Creates all tables in the database
 func createTables(db *gorm.DB) {
 	db.AutoMigrate(&Result{})
+	db.AutoMigrate(&User{})
 
 	slog.Info("Tables created")
 }

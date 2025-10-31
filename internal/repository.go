@@ -7,6 +7,7 @@ import (
 )
 
 func SaveResultInDatabase(
+	userId uint,
 	name string,
 	age int,
 	weight float64,
@@ -16,6 +17,7 @@ func SaveResultInDatabase(
 	db *gorm.DB,
 ) error {
 	r := database.Result{
+		UserID:           userId,
 		Name:             name,
 		Age:              age,
 		Weight:           weight,
@@ -24,4 +26,28 @@ func SaveResultInDatabase(
 		WaterConsumption: water_consumption,
 	}
 	return db.Save(&r).Error
+}
+
+func AddUserInDatabase(
+	username string,
+	password string,
+	db *gorm.DB,
+) (uint, error) {
+	u := database.User{
+		Username: username,
+		Password: password,
+	}
+	return u.ID, db.Save(&u).Error
+}
+
+func AuthenticateUser(
+	username string,
+	password string,
+	db *gorm.DB,
+) (bool, error) {
+	var u *User
+	result := db.
+		Where("username = ?", username).
+		Find(&u)
+	return u.Password == password, result.Error
 }
