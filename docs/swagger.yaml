@@ -1,0 +1,53 @@
+definitions:
+  internal.Request:
+    properties:
+      age:
+        type: integer
+      height:
+        type: number
+      name:
+        type: string
+      weight:
+        type: number
+    type: object
+  internal.Result:
+    properties:
+      age:
+        type: integer
+      height:
+        type: number
+      imc:
+        type: number
+      name:
+        type: string
+      water_consumption:
+        type: number
+      weight:
+        type: number
+    type: object
+info:
+  contact: {}
+paths:
+  /water-calculation:
+    post:
+      consumes:
+      - application/json
+      description: Send the main request
+      parameters:
+      - description: Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal.Request'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal.Result'
+      summary: Send the main request
+      tags:
+      - Water Calculation
+swagger: "2.0"
