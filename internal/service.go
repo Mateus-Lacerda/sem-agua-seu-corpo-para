@@ -23,7 +23,7 @@ func NewDBService(db *gorm.DB) *DBService {
 }
 
 func (s *DBService) SaveResult(r Result) error {
-	return SaveResultInDatabase(
+	return SaveResult(
 		r.UserID,
 		r.Name,
 		r.Age,
@@ -36,11 +36,32 @@ func (s *DBService) SaveResult(r Result) error {
 }
 
 func (s *DBService) AddUser(u User) (uint, error) {
-	return AddUserInDatabase(u.Username, u.Password, s.db)
+	return AddUser(u.Username, u.Password, s.db)
 }
 
-func (s *DBService) AuthenticateUser(u User) (bool, error) {
+func (s *DBService) AuthenticateUser(u User) (*ExistingUser, error) {
 	return AuthenticateUser(u.Username, u.Password, s.db)
+}
+
+func (s *DBService) GetUsernameForUser(userID uint) string {
+	return GetUsernameForUser(userID, s.db)
+}
+
+func (s *DBService) GetResultsForUser(userID uint) ([]Result, error) {
+	return GetResultsForUser(userID, s.db)
+}
+
+func (s *DBService) GetAllUsers() ([]ExistingUser, error) {
+	return GetAllUsers(s.db)
+}
+
+func (s *DBService) GetAllResults() ([]Result, error) {
+	return GetAllResults(s.db)
+}
+
+type IWaterConsumptionService interface {
+	AddResult(r Result)
+	CalculateResult(r Request) Result
 }
 
 type WaterConsumptionService struct {
@@ -50,16 +71,35 @@ type WaterConsumptionService struct {
 	queue   chan Result
 }
 
-func NewWaterConsumptionService() *WaterConsumptionService {
+type MockWaterConsumptionService struct{}
+
+func (m *MockWaterConsumptionService) CalculateResult(r Request) Result {
+	imc := imc(float64(r.Weight), float64(r.Height))
+	water := waterAmount(float64(r.Weight), imc)
+	result := Result{
+		Name:             r.Name,
+		Age:              r.Age,
+		Weight:           r.Weight,
+		Height:           r.Height,
+		IMC:              float32(imc),
+		WaterConsumption: float32(water),
+		UserID:           r.UserID,
+	}
+	return result
+}
+
+func (m *MockWaterConsumptionService) AddResult(r Result) {}
+
+func NewWaterConsumptionService() IWaterConsumptionService {
 	smallImage, err := getUEGLogo()
 	if err != nil {
-		println(err.Error())
-		return nil
+		slog.Error(err.Error())
+		return &MockWaterConsumptionService{}
 	}
 	f, err := os.OpenFile("/dev/usb/lp0", os.O_RDWR, 0600)
 	if err != nil {
-		println(err.Error())
-		return nil
+		slog.Error(err.Error())
+		return &MockWaterConsumptionService{}
 	}
 	printer := escpos.New(f)
 
@@ -73,7 +113,7 @@ func NewWaterConsumptionService() *WaterConsumptionService {
 
 func (w *WaterConsumptionService) CalculateResult(r Request) Result {
 	imc := imc(float64(r.Weight), float64(r.Height))
-	water := waterAmount(imc)
+	water := waterAmount(float64(r.Weight), imc)
 	result := Result{
 		Name:             r.Name,
 		Age:              r.Age,
@@ -146,7 +186,7 @@ func getUEGLogo() (*image.Gray, error) {
 	}
 	originalImage, _, err := image.Decode(imageFile)
 	if err != nil {
-		println(err.Error())
+		slog.Error(err.Error())
 		return nil, err
 	}
 	smallImage := preprocessImage(originalImage, 250)
@@ -185,6 +225,9 @@ func imc(peso float64, altura float64) float64 {
 	return peso / (altura * altura)
 }
 
-func waterAmount(imc float64) float64 {
-	return imc * 70
+func waterAmount(weight float64, imc float64) float64 {
+	return weight * 35
 }
+
+var _ IWaterConsumptionService = &WaterConsumptionService{}
+var _ IWaterConsumptionService = &MockWaterConsumptionService{}

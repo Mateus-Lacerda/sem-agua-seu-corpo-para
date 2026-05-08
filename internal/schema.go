@@ -16,6 +16,7 @@ type Result struct {
 	IMC              float32 `json:"imc"`
 	WaterConsumption float32 `json:"water_consumption"`
 	UserID           uint    `json:"user_id"`
+	Username         string  `json:"username"`
 }
 
 type User struct {
@@ -28,7 +29,14 @@ type UserCreated struct {
 	UserID   uint   `json:"user_id"`
 }
 
-type Message struct {
-	Message string  `json:"message"`
-	Error   *string `json:"error"`
+type ExistingUser struct {
+	Username string `json:"username"`
+	UserID   uint   `json:"user_id"`
+}
+
+type AuthResponse struct {
+	Message  string `json:"message"`
+	UserID   uint   `json:"user_id"`
+	Username string `json:"username"`
+	IsAdmin  bool   `json:"is_admin"`
 }

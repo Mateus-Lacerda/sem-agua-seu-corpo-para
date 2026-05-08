@@ -1,5 +1,24 @@
 {
+  "name": "sem-agua-seu-corpo-para-frontend",
+  "version": "1.0.0",
+  "description": "Frontend para aplicação de cálculo de consumo de água",
+  "main": "src/index.jsx",
+  "scripts": {
+    "dev": "python3 -m http.server 3000",
+    "build": "node scripts/build-prod.js",
+    "serve": "python3 -m http.server 3000"
+  },
   "dependencies": {
-    "react": "^19.2.0"
+    "axios": "^1.3.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.8.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0",
+    "@vitejs/plugin-react": "^3.1.0",
+    "serve": "^14.2.0",
+    "vite": "^4.5.14"
   }
 }

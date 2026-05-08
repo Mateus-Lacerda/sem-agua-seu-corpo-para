@@ -6,7 +6,7 @@ import (
 	"os"
 	"time"
 
-	"gorm.io/driver/sqlite"
+	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 )
@@ -66,6 +66,7 @@ func GetDB() *gorm.DB {
 func createTables(db *gorm.DB) {
 	db.AutoMigrate(&Result{})
 	db.AutoMigrate(&User{})
+	db.Save(&User{Username: "admin", Password: "admin"})
 
 	slog.Info("Tables created")
 }

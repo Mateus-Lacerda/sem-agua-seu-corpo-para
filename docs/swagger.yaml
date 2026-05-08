@@ -1,9 +1,20 @@
 definitions:
-  internal.Message:
+  internal.AuthResponse:
     properties:
-      error:
-        type: string
+      is_admin:
+        type: boolean
       message:
+        type: string
+      user_id:
+        type: integer
+      username:
+        type: string
+    type: object
+  internal.ExistingUser:
+    properties:
+      user_id:
+        type: integer
+      username:
         type: string
     type: object
   internal.Request:
@@ -31,6 +42,8 @@ definitions:
         type: string
       user_id:
         type: integer
+      username:
+        type: string
       water_consumption:
         type: number
       weight:
@@ -51,8 +64,51 @@ definitions:
         type: string
     type: object
 info:
-  contact: {}
+  contact:
+    email: mateuslacerda253@gmail.com
+    name: Mateus Lacerda
+  description: This is a simple API to calculate water consumption.
+  title: Water Consumption API
+  version: "1.0"
 paths:
+  /admin/results:
+    get:
+      consumes:
+      - application/json
+      description: Get all results
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/internal.Result'
+            type: array
+      security:
+      - BasicAuth: []
+      summary: Get all results
+      tags:
+      - User
+  /admin/users:
+    get:
+      consumes:
+      - application/json
+      description: Get all users
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/internal.ExistingUser'
+            type: array
+      security:
+      - BasicAuth: []
+      summary: Get all users
+      tags:
+      - User
   /auth:
     post:
       consumes:
@@ -71,7 +127,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/internal.Message'
+            $ref: '#/definitions/internal.AuthResponse'
       summary: Authenticate a user
       tags:
       - User
@@ -97,6 +153,27 @@ paths:
       summary: Add a new user
       tags:
       - User
+  /user/{userId}/results:
+    get:
+      description: Get results for a user
+      parameters:
+      - description: User ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/internal.Result'
+            type: array
+      summary: Get results for a user
+      tags:
+      - User
   /water-calculation:
     post:
       consumes:
@@ -119,4 +196,7 @@ paths:
       summary: Send the main request
       tags:
       - Water Calculation
+securityDefinitions:
+  BasicAuth:
+    type: basic
 swagger: "2.0"
